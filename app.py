@@ -1,3 +1,5 @@
+from functools import wraps
+
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -9,6 +11,15 @@ app.secret_key = "dev-secret-key-change-in-production"  # dev-only; replace with
 with app.app_context():
     init_db()
     seed_db()
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapped_view
 
 
 # ------------------------------------------------------------------ #
@@ -68,10 +79,11 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("login.html", next=request.args.get("next"))
 
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
+    next_url = request.form.get("next")
 
     if not email:
         error = "Email is required."
@@ -81,7 +93,7 @@ def login():
         error = None
 
     if error:
-        return render_template("login.html", error=error, email=email)
+        return render_template("login.html", error=error, email=email, next=next_url)
 
     conn = get_db()
     row = conn.execute(
@@ -90,10 +102,12 @@ def login():
     conn.close()
 
     if row is None or not check_password_hash(row["password_hash"], password):
-        return render_template("login.html", error="Invalid email or password.", email=email)
+        return render_template(
+            "login.html", error="Invalid email or password.", email=email, next=next_url
+        )
 
     session["user_id"] = row["id"]
-    return redirect(url_for("profile"))
+    return redirect(next_url) if next_url else redirect(url_for("profile"))
 
 
 @app.route("/terms")
@@ -117,8 +131,26 @@ def logout():
 
 
 @app.route("/profile")
+@login_required
 def profile():
-    return "Profile page — coming in Step 4"
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id, name, email, created_at FROM users WHERE id = ?",
+        (session["user_id"],),
+    ).fetchone()
+
+    if user is None:
+        conn.close()
+        session.pop("user_id", None)
+        return redirect(url_for("login"))
+
+    conn.execute(
+        "SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    conn.close()
+
+    return render_template("profile.html")
 
 
 @app.route("/expenses/add")
