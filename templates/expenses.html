@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Expenses — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="expenses-section">
+    <div class="expenses-inner">
+
+        <div class="expenses-header">
+            <div>
+                <h1 class="expenses-title">All expenses</h1>
+                <p class="expenses-subtitle">{{ expenses|length }} transaction{{ '' if expenses|length == 1 else 's' }}{% if active_category %} in {{ active_category }}{% endif %}</p>
+            </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">+ Add expense</a>
+        </div>
+
+        <div class="filter-chips">
+            <a href="{{ url_for('list_expenses') }}" class="filter-chip {{ 'filter-chip-active' if not active_category }}">All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('list_expenses', category=cat) }}" class="filter-chip {{ 'filter-chip-active' if active_category == cat }}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="profile-block">
+            {% if expenses %}
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th class="tx-actions-head">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.date }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td><span class="cat-badge cat-{{ expense.category|lower }}">{{ expense.category }}</span></td>
+                        <td>${{ "%.2f"|format(expense.amount) }}</td>
+                        <td class="tx-actions">
+                            <a href="{{ url_for('edit_expense', id=expense.id) }}" class="tx-action-edit">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_expense', id=expense.id) }}" class="tx-delete-form" onsubmit="return confirm('Delete this expense?');">
+                                <button type="submit" class="tx-action-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-state-icon">◈</span>
+                <p class="empty-state-title">No expenses yet</p>
+                <p class="empty-state-body">Start logging your spending to see it show up here.</p>
+                <a href="{{ url_for('add_expense') }}" class="btn-primary">Add your first expense</a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

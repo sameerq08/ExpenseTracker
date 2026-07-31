@@ -64,7 +64,7 @@ def seed_db():
         conn.close()
         return
 
-    password_hash = generate_password_hash("demo123")
+    password_hash = generate_password_hash("demo123", method="pbkdf2:sha256")
     cursor = conn.execute(
         "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
         ("Demo User", "demo@spendly.com", password_hash),

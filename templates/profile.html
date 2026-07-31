@@ -8,11 +8,11 @@
     <div class="profile-inner">
 
         <div class="profile-card">
-            <div class="profile-avatar">SQ</div>
+            <div class="profile-avatar">{{ initials }}</div>
             <div class="profile-info">
-                <h1 class="profile-name">Sameer Q</h1>
-                <p class="profile-email">sameer@example.com</p>
-                <p class="profile-since">Member since January 2026</p>
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p class="profile-email">{{ user.email }}</p>
+                <p class="profile-since">Member since {{ member_since }}</p>
             </div>
         </div>
 
