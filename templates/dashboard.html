@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+    <div class="dashboard-inner">
+
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">Welcome back, {{ user_name or "Sameer" }}</h1>
+                <p class="dashboard-subtitle">Here's your spending overview for {{ current_month or "July 2026" }}</p>
+            </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary dashboard-add-btn">+ Add expense</a>
+        </div>
+
+        <div class="stats-row stats-row-4">
+            <div class="stat-tile">
+                <span class="stat-label">Spent this month</span>
+                <span class="stat-value">$412.30</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Transactions</span>
+                <span class="stat-value">18</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Daily average</span>
+                <span class="stat-value">$13.30</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Top category</span>
+                <span class="stat-value">Food</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-block">
+                <div class="dashboard-block-header">
+                    <h2 class="profile-block-title">Category breakdown</h2>
+                    <a href="{{ url_for('categories') }}" class="dashboard-block-link">View all</a>
+                </div>
+                <div class="mock-bars">
+                    <div class="mock-bar-row">
+                        <span class="mock-cat">Food</span>
+                        <div class="mock-bar-track"><div class="mock-bar" style="width: 80%;"></div></div>
+                        <span class="mock-amt">$142.30</span>
+                    </div>
+                    <div class="mock-bar-row">
+                        <span class="mock-cat">Bills</span>
+                        <div class="mock-bar-track"><div class="mock-bar mock-bar-2" style="width: 62%;"></div></div>
+                        <span class="mock-amt">$110.50</span>
+                    </div>
+                    <div class="mock-bar-row">
+                        <span class="mock-cat">Transport</span>
+                        <div class="mock-bar-track"><div class="mock-bar mock-bar-3" style="width: 38%;"></div></div>
+                        <span class="mock-amt">$68.00</span>
+                    </div>
+                    <div class="mock-bar-row">
+                        <span class="mock-cat">Shopping</span>
+                        <div class="mock-bar-track"><div class="mock-bar mock-bar-4" style="width: 28%;"></div></div>
+                        <span class="mock-amt">$51.20</span>
+                    </div>
+                    <div class="mock-bar-row">
+                        <span class="mock-cat">Health</span>
+                        <div class="mock-bar-track"><div class="mock-bar mock-bar-5" style="width: 16%;"></div></div>
+                        <span class="mock-amt">$25.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-block">
+                <div class="dashboard-block-header">
+                    <h2 class="profile-block-title">Recent transactions</h2>
+                    <a href="{{ url_for('list_expenses') }}" class="dashboard-block-link">View all</a>
+                </div>
+                <table class="tx-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Jul 28</td>
+                            <td>Groceries</td>
+                            <td><span class="cat-badge cat-food">Food</span></td>
+                            <td>$54.20</td>
+                        </tr>
+                        <tr>
+                            <td>Jul 26</td>
+                            <td>Gas fill-up</td>
+                            <td><span class="cat-badge cat-transport">Transport</span></td>
+                            <td>$45.00</td>
+                        </tr>
+                        <tr>
+                            <td>Jul 21</td>
+                            <td>Electricity bill</td>
+                            <td><span class="cat-badge cat-bills">Bills</span></td>
+                            <td>$89.99</td>
+                        </tr>
+                        <tr>
+                            <td>Jul 15</td>
+                            <td>Movie tickets</td>
+                            <td><span class="cat-badge cat-entertainment">Entertainment</span></td>
+                            <td>$15.75</td>
+                        </tr>
+                        <tr>
+                            <td>Jul 09</td>
+                            <td>New shoes</td>
+                            <td><span class="cat-badge cat-shopping">Shopping</span></td>
+                            <td>$60.20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

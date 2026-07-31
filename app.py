@@ -1,9 +1,10 @@
+from datetime import date, datetime
 from functools import wraps
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database.db import get_db, init_db, seed_db
+from database.db import CATEGORIES, get_db, init_db, seed_db
 
 app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-in-production"  # dev-only; replace with env var before real deployment
@@ -11,6 +12,26 @@ app.secret_key = "dev-secret-key-change-in-production"  # dev-only; replace with
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Frontend-design placeholder data                                    #
+# ------------------------------------------------------------------ #
+# Steps 07-09 (add/edit/delete expense) are still "not started" per the
+# roadmap in CLAUDE.md — this list stands in for real queries so the new
+# templates below have something realistic to render. Swap this out for
+# real `expenses` table reads/writes when those steps are implemented;
+# nothing here is persisted.
+
+MOCK_EXPENSES = [
+    {"id": 1, "date": "2026-07-28", "description": "Groceries", "category": "Food", "amount": 54.20},
+    {"id": 2, "date": "2026-07-26", "description": "Gas fill-up", "category": "Transport", "amount": 45.00},
+    {"id": 3, "date": "2026-07-21", "description": "Electricity bill", "category": "Bills", "amount": 89.99},
+    {"id": 4, "date": "2026-07-15", "description": "Movie tickets", "category": "Entertainment", "amount": 15.75},
+    {"id": 5, "date": "2026-07-09", "description": "New shoes", "category": "Shopping", "amount": 60.20},
+    {"id": 6, "date": "2026-07-05", "description": "Pharmacy", "category": "Health", "amount": 25.00},
+    {"id": 7, "date": "2026-07-02", "description": "Miscellaneous", "category": "Other", "amount": 8.40},
+]
 
 
 def login_required(view):
@@ -63,7 +84,7 @@ def register():
             email=email,
         )
 
-    password_hash = generate_password_hash(password)
+    password_hash = generate_password_hash(password, method="pbkdf2:sha256")
     cursor = conn.execute(
         "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
         (name, email, password_hash),
@@ -150,22 +171,80 @@ def profile():
     ).fetchone()
     conn.close()
 
-    return render_template("profile.html")
+    initials = "".join(part[0].upper() for part in user["name"].split()[:2])
+    member_since = datetime.strptime(user["created_at"], "%Y-%m-%d %H:%M:%S").strftime("%B %Y")
+
+    return render_template("profile.html", user=user, initials=initials, member_since=member_since)
 
 
-@app.route("/expenses/add")
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    conn = get_db()
+    user = conn.execute(
+        "SELECT name FROM users WHERE id = ?", (session["user_id"],)
+    ).fetchone()
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        user_name=user["name"] if user else None,
+        current_month=date.today().strftime("%B %Y"),
+    )
+
+
+@app.route("/expenses")
+@login_required
+def list_expenses():
+    category = request.args.get("category")
+    expenses = MOCK_EXPENSES
+    if category in CATEGORIES:
+        expenses = [e for e in MOCK_EXPENSES if e["category"] == category]
+
+    return render_template(
+        "expenses.html",
+        expenses=expenses,
+        categories=CATEGORIES,
+        active_category=category if category in CATEGORIES else None,
+    )
+
+
+@app.route("/categories")
+@login_required
+def categories():
+    return render_template("categories.html", current_month=date.today().strftime("%B %Y"))
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+@login_required
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if request.method == "GET":
+        return render_template("add_expense.html", categories=CATEGORIES, today=date.today().isoformat())
+
+    # Frontend-design pass only — no persistence yet. Real INSERT logic
+    # lands with Step 07 in the roadmap.
+    return redirect(url_for("list_expenses"))
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+@login_required
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    expense = next((e for e in MOCK_EXPENSES if e["id"] == id), MOCK_EXPENSES[0])
+
+    if request.method == "GET":
+        return render_template("edit_expense.html", expense=expense, categories=CATEGORIES)
+
+    # Frontend-design pass only — no persistence yet. Real UPDATE logic
+    # lands with Step 08 in the roadmap.
+    return redirect(url_for("list_expenses"))
 
 
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["POST"])
+@login_required
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    # Frontend-design pass only — no persistence yet. Real DELETE logic
+    # lands with Step 09 in the roadmap.
+    return redirect(url_for("list_expenses"))
 
 
 if __name__ == "__main__":

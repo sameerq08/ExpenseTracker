@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Categories — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="expenses-section">
+    <div class="expenses-inner">
+
+        <div class="expenses-header">
+            <div>
+                <h1 class="expenses-title">Categories</h1>
+                <p class="expenses-subtitle">Spending against a suggested monthly budget for {{ current_month or "July 2026" }}</p>
+            </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">+ Add expense</a>
+        </div>
+
+        <div class="category-grid">
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-food">◕</span>
+                    <span class="category-card-name">Food</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$142.30</span>
+                    <span class="category-budget">of $200.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar" style="width: 71%;"></div></div>
+                <span class="category-pct">71% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-bills">▦</span>
+                    <span class="category-card-name">Bills</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$110.50</span>
+                    <span class="category-budget">of $150.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-2" style="width: 74%;"></div></div>
+                <span class="category-pct">74% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-transport">◷</span>
+                    <span class="category-card-name">Transport</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$68.00</span>
+                    <span class="category-budget">of $120.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-3" style="width: 57%;"></div></div>
+                <span class="category-pct">57% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-shopping">◈</span>
+                    <span class="category-card-name">Shopping</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$51.20</span>
+                    <span class="category-budget">of $100.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-4" style="width: 51%;"></div></div>
+                <span class="category-pct">51% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-health">✚</span>
+                    <span class="category-card-name">Health</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$25.00</span>
+                    <span class="category-budget">of $80.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-5" style="width: 31%;"></div></div>
+                <span class="category-pct">31% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-entertainment">♫</span>
+                    <span class="category-card-name">Entertainment</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$15.75</span>
+                    <span class="category-budget">of $60.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-6" style="width: 26%;"></div></div>
+                <span class="category-pct">26% used</span>
+            </div>
+
+            <div class="category-card">
+                <div class="category-card-head">
+                    <span class="category-icon cat-icon-other">◌</span>
+                    <span class="category-card-name">Other</span>
+                </div>
+                <div class="category-card-amounts">
+                    <span class="category-spent">$8.40</span>
+                    <span class="category-budget">of $50.00</span>
+                </div>
+                <div class="mock-bar-track category-track"><div class="mock-bar mock-bar-7" style="width: 17%;"></div></div>
+                <span class="category-pct">17% used</span>
+            </div>
+
+        </div>
+
+        <p class="category-footnote">Budgets shown here are suggested starting points, not saved limits yet — budget editing is planned for a future update.</p>
+
+    </div>
+</section>
+
+{% endblock %}
