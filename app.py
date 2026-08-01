@@ -34,6 +34,44 @@ MOCK_EXPENSES = [
 ]
 
 
+# ------------------------------------------------------------------ #
+# Profile page helpers                                                #
+# ------------------------------------------------------------------ #
+
+def get_recent_transactions(conn, user_id, limit=5):
+    return conn.execute(
+        """
+        SELECT date, description, category, amount
+        FROM expenses
+        WHERE user_id = ?
+        ORDER BY date DESC, id DESC
+        LIMIT ?
+        """,
+        (user_id, limit),
+    ).fetchall()
+
+
+def get_summary_stats(conn, user_id):
+    row = conn.execute(
+        "SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    return {"expense_count": row[0], "total_spent": row[1]}
+
+
+def get_category_breakdown(conn, user_id):
+    return conn.execute(
+        """
+        SELECT category, SUM(amount) AS total
+        FROM expenses
+        WHERE user_id = ?
+        GROUP BY category
+        ORDER BY total DESC
+        """,
+        (user_id,),
+    ).fetchall()
+
+
 def login_required(view):
     @wraps(view)
     def wrapped_view(*args, **kwargs):
@@ -165,16 +203,37 @@ def profile():
         session.pop("user_id", None)
         return redirect(url_for("login"))
 
-    conn.execute(
-        "SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?",
-        (session["user_id"],),
-    ).fetchone()
+    stats = get_summary_stats(conn, session["user_id"])
+    recent_expenses = get_recent_transactions(conn, session["user_id"])
+    category_breakdown = get_category_breakdown(conn, session["user_id"])
     conn.close()
+
+    total_spent = stats["total_spent"]
+    top_category = category_breakdown[0]["category"] if category_breakdown else None
+
+    category_rows = [
+        {
+            "category": row["category"],
+            "total": row["total"],
+            "percent": round((row["total"] / total_spent) * 100) if total_spent else 0,
+        }
+        for row in category_breakdown
+    ]
 
     initials = "".join(part[0].upper() for part in user["name"].split()[:2])
     member_since = datetime.strptime(user["created_at"], "%Y-%m-%d %H:%M:%S").strftime("%B %Y")
 
-    return render_template("profile.html", user=user, initials=initials, member_since=member_since)
+    return render_template(
+        "profile.html",
+        user=user,
+        initials=initials,
+        member_since=member_since,
+        expense_count=stats["expense_count"],
+        total_spent=total_spent,
+        top_category=top_category,
+        recent_expenses=recent_expenses,
+        category_breakdown=category_rows,
+    )
 
 
 @app.route("/dashboard")

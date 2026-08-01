@@ -19,15 +19,15 @@
         <div class="stats-row">
             <div class="stat-tile">
                 <span class="stat-label">Total spent</span>
-                <span class="stat-value">$1,284.50</span>
+                <span class="stat-value">${{ "%.2f"|format(total_spent) }}</span>
             </div>
             <div class="stat-tile">
                 <span class="stat-label">Transactions</span>
-                <span class="stat-value">42</span>
+                <span class="stat-value">{{ expense_count }}</span>
             </div>
             <div class="stat-tile">
                 <span class="stat-label">Top category</span>
-                <span class="stat-value">Food</span>
+                <span class="stat-value">{{ top_category or "—" }}</span>
             </div>
         </div>
 
@@ -43,64 +43,37 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for e in recent_expenses %}
                     <tr>
-                        <td>2026-07-28</td>
-                        <td>Groceries</td>
-                        <td><span class="cat-badge cat-food">Food</span></td>
-                        <td>$54.20</td>
+                        <td>{{ e.date }}</td>
+                        <td>{{ e.description }}</td>
+                        <td><span class="cat-badge cat-{{ e.category|lower }}">{{ e.category }}</span></td>
+                        <td>${{ "%.2f"|format(e.amount) }}</td>
                     </tr>
+                    {% else %}
                     <tr>
-                        <td>2026-07-26</td>
-                        <td>Gas fill-up</td>
-                        <td><span class="cat-badge cat-transport">Transport</span></td>
-                        <td>$45.00</td>
+                        <td colspan="4">No transactions yet.</td>
                     </tr>
-                    <tr>
-                        <td>2026-07-21</td>
-                        <td>Electricity bill</td>
-                        <td><span class="cat-badge cat-bills">Bills</span></td>
-                        <td>$89.99</td>
-                    </tr>
-                    <tr>
-                        <td>2026-07-15</td>
-                        <td>Movie tickets</td>
-                        <td><span class="cat-badge cat-entertainment">Entertainment</span></td>
-                        <td>$15.75</td>
-                    </tr>
-                    <tr>
-                        <td>2026-07-09</td>
-                        <td>New shoes</td>
-                        <td><span class="cat-badge cat-shopping">Shopping</span></td>
-                        <td>$60.20</td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
 
         <div class="profile-block">
             <h2 class="profile-block-title">Category breakdown</h2>
+            {% if category_breakdown %}
             <div class="mock-bars">
+                {% for c in category_breakdown %}
                 <div class="mock-bar-row">
-                    <span class="mock-cat">Food</span>
-                    <div class="mock-bar-track"><div class="mock-bar" style="width: 80%;"></div></div>
-                    <span class="mock-amt">$412.30</span>
+                    <span class="mock-cat">{{ c.category }}</span>
+                    <div class="mock-bar-track"><div class="mock-bar mock-bar-{{ (loop.index0 % 6) + 2 }}" style="width: {{ c.percent }}%;"></div></div>
+                    <span class="mock-amt">${{ "%.2f"|format(c.total) }}</span>
                 </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Bills</span>
-                    <div class="mock-bar-track"><div class="mock-bar mock-bar-2" style="width: 65%;"></div></div>
-                    <span class="mock-amt">$339.80</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Transport</span>
-                    <div class="mock-bar-track"><div class="mock-bar mock-bar-3" style="width: 40%;"></div></div>
-                    <span class="mock-amt">$210.00</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Shopping</span>
-                    <div class="mock-bar-track"><div class="mock-bar mock-bar-4" style="width: 25%;"></div></div>
-                    <span class="mock-amt">$132.40</span>
-                </div>
+                {% endfor %}
             </div>
+            {% else %}
+            <p>No expenses logged yet.</p>
+            {% endif %}
         </div>
 
     </div>
