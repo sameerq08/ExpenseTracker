@@ -6,3 +6,8 @@ files and suggests improvements for readability, performance, and best
 practices. It should explain each issue, show the current code, and
 provide an improved version. Make it read-only and have it use Sonnet.
 
+claude mcp add add-json github'{
+    "type": "http", 
+    "url": "https://api.githubcopilot.com/mcp",
+    "headers": {"Authorization": "Bearer <YOUR_GITHUB_PAT>"}
+}'
