@@ -19,11 +19,11 @@
         <div class="stats-row">
             <div class="stat-tile">
                 <span class="stat-label">Total spent</span>
-                <span class="stat-value">${{ "%.2f"|format(total_spent) }}</span>
+                <span class="stat-value tabular-nums">${{ "%.2f"|format(total_spent) }}</span>
             </div>
             <div class="stat-tile">
                 <span class="stat-label">Transactions</span>
-                <span class="stat-value">{{ expense_count }}</span>
+                <span class="stat-value tabular-nums">{{ expense_count }}</span>
             </div>
             <div class="stat-tile">
                 <span class="stat-label">Top category</span>
@@ -48,7 +48,7 @@
                         <td>{{ e.date }}</td>
                         <td>{{ e.description }}</td>
                         <td><span class="cat-badge cat-{{ e.category|lower }}">{{ e.category }}</span></td>
-                        <td>${{ "%.2f"|format(e.amount) }}</td>
+                        <td><span class="tabular-nums">${{ "%.2f"|format(e.amount) }}</span></td>
                     </tr>
                     {% else %}
                     <tr>
@@ -66,8 +66,8 @@
                 {% for c in category_breakdown %}
                 <div class="mock-bar-row">
                     <span class="mock-cat">{{ c.category }}</span>
-                    <div class="mock-bar-track"><div class="mock-bar mock-bar-{{ (loop.index0 % 6) + 2 }}" style="width: {{ c.percent }}%;"></div></div>
-                    <span class="mock-amt">${{ "%.2f"|format(c.total) }}</span>
+                    <div class="mock-bar-track"><div class="mock-bar mock-bar-{{ c.category|lower }}" style="width: {{ c.percent }}%;"></div></div>
+                    <span class="mock-amt tabular-nums">${{ "%.2f"|format(c.total) }}</span>
                 </div>
                 {% endfor %}
             </div>

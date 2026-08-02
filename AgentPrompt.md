@@ -5,3 +5,4 @@ Create a personal code-improver subagent in ~/.claude/agents/ that scans
 files and suggests improvements for readability, performance, and best
 practices. It should explain each issue, show the current code, and
 provide an improved version. Make it read-only and have it use Sonnet.
+
