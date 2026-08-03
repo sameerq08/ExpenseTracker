@@ -25,6 +25,27 @@ def get_db():
     return conn
 
 
+def insert_expense(conn, user_id, amount, category, expense_date, description):
+    conn.execute(
+        """
+        INSERT INTO expenses (user_id, amount, category, date, description)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (user_id, amount, category, expense_date, description),
+    )
+    conn.commit()
+
+
+def get_expenses(conn, user_id, category=None):
+    query = "SELECT id, date, description, category, amount FROM expenses WHERE user_id = ?"
+    params = [user_id]
+    if category:
+        query += " AND category = ?"
+        params.append(category)
+    query += " ORDER BY date DESC, id DESC"
+    return conn.execute(query, params).fetchall()
+
+
 def init_db():
     conn = get_db()
     conn.execute(

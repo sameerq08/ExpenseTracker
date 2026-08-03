@@ -1,10 +1,14 @@
+import math
+import re
 from datetime import date, datetime
 from functools import wraps
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database.db import CATEGORIES, get_db, init_db, seed_db
+from database.db import CATEGORIES, get_db, get_expenses, init_db, insert_expense, seed_db
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-in-production"  # dev-only; replace with env var before real deployment
@@ -17,11 +21,10 @@ with app.app_context():
 # ------------------------------------------------------------------ #
 # Frontend-design placeholder data                                    #
 # ------------------------------------------------------------------ #
-# Steps 07-09 (add/edit/delete expense) are still "not started" per the
-# roadmap in CLAUDE.md — this list stands in for real queries so the new
-# templates below have something realistic to render. Swap this out for
-# real `expenses` table reads/writes when those steps are implemented;
-# nothing here is persisted.
+# Step 06 (add expense) is now DB-backed — list_expenses no longer reads
+# from here. edit_expense/delete_expense (Steps 08/09) still use this mock
+# list until those steps are implemented; swap them to real DB reads/writes
+# then.
 
 MOCK_EXPENSES = [
     {"id": 1, "date": "2026-07-28", "description": "Groceries", "category": "Food", "amount": 54.20},
@@ -70,6 +73,25 @@ def get_category_breakdown(conn, user_id):
         """,
         (user_id,),
     ).fetchall()
+
+
+def validate_expense_form(amount_raw, date_raw, category):
+    try:
+        amount = float(amount_raw)
+    except ValueError:
+        amount = None
+
+    if amount is None or not math.isfinite(amount) or amount <= 0:
+        return None, "Amount must be a positive number."
+    if category not in CATEGORIES:
+        return None, "Please select a valid category."
+    if not DATE_RE.match(date_raw):
+        return None, "Please enter a valid date."
+    try:
+        datetime.strptime(date_raw, "%Y-%m-%d")
+    except ValueError:
+        return None, "Please enter a valid date."
+    return amount, None
 
 
 def login_required(view):
@@ -256,15 +278,17 @@ def dashboard():
 @login_required
 def list_expenses():
     category = request.args.get("category")
-    expenses = MOCK_EXPENSES
-    if category in CATEGORIES:
-        expenses = [e for e in MOCK_EXPENSES if e["category"] == category]
+    valid_category = category if category in CATEGORIES else None
+
+    conn = get_db()
+    expenses = get_expenses(conn, session["user_id"], valid_category)
+    conn.close()
 
     return render_template(
         "expenses.html",
         expenses=expenses,
         categories=CATEGORIES,
-        active_category=category if category in CATEGORIES else None,
+        active_category=valid_category,
     )
 
 
@@ -277,11 +301,34 @@ def categories():
 @app.route("/expenses/add", methods=["GET", "POST"])
 @login_required
 def add_expense():
-    if request.method == "GET":
-        return render_template("add_expense.html", categories=CATEGORIES, today=date.today().isoformat())
+    today = date.today().isoformat()
 
-    # Frontend-design pass only — no persistence yet. Real INSERT logic
-    # lands with Step 07 in the roadmap.
+    if request.method == "GET":
+        return render_template("add_expense.html", categories=CATEGORIES, today=today)
+
+    amount_raw = request.form.get("amount", "").strip()
+    date_raw = request.form.get("date", "").strip()
+    category = request.form.get("category", "").strip()
+    description = request.form.get("description", "").strip()
+
+    amount, error = validate_expense_form(amount_raw, date_raw, category)
+
+    if error:
+        return render_template(
+            "add_expense.html",
+            error=error,
+            amount=amount_raw,
+            date=date_raw,
+            category=category,
+            description=description,
+            categories=CATEGORIES,
+            today=today,
+        )
+
+    conn = get_db()
+    insert_expense(conn, session["user_id"], amount, category, date_raw, description)
+    conn.close()
+
     return redirect(url_for("list_expenses"))
 
 
